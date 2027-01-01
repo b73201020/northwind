@@ -17,7 +17,7 @@ class ProductPresenter {
     public function index(): void {
         $categoryId = (int)($_GET['category'] ?? 0);
         $search     = trim($_GET['search'] ?? '');
-        $page       = max(1, (int)($_GET['page'] ?? 1));
+        $page       = max(1, (int)($_GET['p'] ?? 1));
         $perPage    = 12;
 
         $products   = $this->productModel->getAll($categoryId, $search, $page, $perPage);

@@ -31,8 +31,9 @@ A PHP e-commerce web application built with the **MVP pattern**, using the class
 
 2. Import the database via phpMyAdmin:
    - Open `http://localhost/phpmyadmin`
-   - Create a database named `SmallNorthWind`
+   - From the phpMyAdmin home page (no database selected), open the **Import** tab
    - Import `SmallNorthWindDBM(MySQLok).sql`
+   - Do not create the database first: the SQL file creates `SmallNorthWind` itself, and the import fails if it already exists
 
 3. Open in browser:
    ```

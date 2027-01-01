@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Prerequisites
 
 - XAMPP with Apache and MySQL running
-- Database `SmallNorthWind` imported from `SmallNorthWindDBM(MySQLok).sql` via phpMyAdmin
+- Database `SmallNorthWind` imported from `SmallNorthWindDBM(MySQLok).sql` via phpMyAdmin. Do not create the database first: the SQL file runs `CREATE DATABASE` without `IF NOT EXISTS`
 - PHP 8.1+ (uses `match`, union types, `array|false` return types)
 
 ## Running the Application
@@ -21,7 +21,7 @@ php -l path/to/file.php
 
 To check all PHP files at once:
 ```bash
-find . -name "*.php" | xargs -I{} php -l {}
+find . -name "*.php" -print0 | xargs -0 -n1 php -l
 ```
 
 ## Architecture
@@ -83,10 +83,20 @@ Presenters that do form validation (CustomerPresenter, CheckoutPresenter) follow
 | `?page=customers&action=create` | `CustomerPresenter::create` |
 | `?page=customers&action=store` (POST) | `CustomerPresenter::store` |
 | `?page=customers&action=edit&id=N` | `CustomerPresenter::edit` |
-| `?page=customers&action=update` (POST) | `CustomerPresenter::update` |
-| `?page=customers&action=delete` (POST) | `CustomerPresenter::delete` |
+| `?page=customers&action=update&id=N` (POST) | `CustomerPresenter::update` |
+| `?page=customers&action=delete&id=N` (POST) | `CustomerPresenter::delete` |
 | `?page=orders` | `OrderPresenter::index` |
 | `?page=orders&action=show&id=N` | `OrderPresenter::show` |
+
+## Gotchas
+
+- `config/`, `models/`, `presenters/`, `views/` each have a `.htaccess` with `Require all denied`. Any new server-side directory needs one too.
+- `page` is reserved for routing; never reuse it for pagination. The product list paginates with `&p=N`.
+- `OrderDetails` stores no price. Order totals use the current `Products.Price`, so changing a price changes historical orders.
+- `CheckoutPresenter::process` writes customer, order and details without a transaction; a failure midway leaves partial data.
+- `CustomerPresenter` spreads `array_values($data)` into `CustomerModel::create/update`, so the key order in `validate()` must match the method parameters.
+- Each view sets `$pageTitle` before requiring the header. UI text is Traditional Chinese (zh-TW).
+- There is no automated test suite.
 
 ## Adding a New Page
 

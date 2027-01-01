@@ -1,0 +1,10 @@
+# 關閉目錄列表
+Options -Indexes
+
+# 禁止存取 SQL、Markdown 等非網頁檔案，以及以 . 開頭的檔案
+<FilesMatch "(^\.|\.(sql|md|log|bak|ini|env)$)">
+    Require all denied
+</FilesMatch>
+
+# 禁止存取 .git 等以 . 開頭的目錄（保留 .well-known）
+RedirectMatch 404 "/\.(?!well-known)"
